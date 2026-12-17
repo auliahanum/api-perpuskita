@@ -1,0 +1,47 @@
+
+Project Perpuskita {
+  database_type: 'PostgreSQL'
+  Note: 'Entity Relationship Diagram Pustaka Kita'
+}
+
+Table users {
+  id int [pk, increment]
+  nama varchar(100) [not null]
+  email varchar(150) [not null, unique]
+  password varchar(255) [not null]
+  created_at timestamp [default: `now()`]
+}
+
+Table buku {
+  id int [pk, increment]
+  user_id int [not null]
+  judul varchar(150) [not null]
+  penulis varchar(100) [not null]
+  tahun_terbit int [not null]
+  stok int [not null]
+  isi text
+  punya_isi boolean [not null, default: false]
+  created_at timestamp [default: `now()`]
+
+  indexes {
+    user_id
+  }
+}
+
+Table peminjaman {
+  id int [pk, increment]
+  user_id int [not null]
+  buku_id int [not null]
+  tanggal_pinjam timestamp [not null, default: `now()`]
+  jatuh_tempo timestamp [not null]
+  tanggal_kembali timestamp
+
+  indexes {
+    user_id
+    buku_id
+  }
+}
+
+Ref: buku.user_id > users.id [delete: cascade]
+Ref: peminjaman.user_id > users.id [delete: cascade]
+Ref: peminjaman.buku_id > buku.id [delete: cascade]

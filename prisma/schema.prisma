@@ -1,0 +1,57 @@
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  nama       String   @db.VarChar(100)
+  email      String   @unique @db.VarChar(150)
+  password   String   @db.VarChar(255)
+  created_at DateTime @default(now()) @db.Timestamp(6)
+
+  buku       Buku[]
+  peminjaman Peminjaman[]
+
+  @@map("users")
+}
+
+model Buku {
+  id           Int      @id @default(autoincrement())
+  user_id      Int
+  judul        String   @db.VarChar(150)
+  penulis      String   @db.VarChar(100)
+  tahun_terbit Int
+  stok         Int
+  isi          String?  @db.Text
+  punya_isi    Boolean  @default(false)
+  created_at   DateTime @default(now()) @db.Timestamp(6)
+
+  user       User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  peminjaman Peminjaman[]
+
+  @@index([user_id])
+  @@map("buku")
+}
+
+model Peminjaman {
+  id              Int       @id @default(autoincrement())
+  user_id         Int
+  buku_id         Int
+  tanggal_pinjam  DateTime  @default(now()) @db.Timestamp(6)
+  jatuh_tempo     DateTime  @db.Timestamp(6)
+  tanggal_kembali DateTime? @db.Timestamp(6)
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  buku Buku @relation(fields: [buku_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([buku_id])
+  @@map("peminjaman")
+}
